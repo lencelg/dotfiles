@@ -17,10 +17,14 @@ local function setup()
         local lint = require('lint')
         lint.linters_by_ft = {
             markdown = { 'markdownlint-cli2' },
+            c = { 'clang-tidy' },
+            cpp = { 'clang-tidy' },
         }
 
         require('mason-nvim-lint').setup({
-            automatic_installation = true,
+            automatic_installation = {
+                exclude = { 'clang-tidy' },
+            },
         })
     end)
     if not ok then

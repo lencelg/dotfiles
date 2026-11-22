@@ -1,3 +1,8 @@
+require('plugin.pack')
+require('plugin.clipboard_image')
+require('plugin.cpp_builder')
+require('plugin.typst_clipboard_image')
+
 require('config.options')         -- 基础选项
 require('config.plugins')         -- 插件声明
 
@@ -19,3 +24,4 @@ require('config.cd-navigator')
 require('config.telescope')
 require('config.conform')
 require('config.lint')
+require('config.starter')
