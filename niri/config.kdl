@@ -290,6 +290,7 @@ binds {
     window-rule{
         match app-id=r#"^com\.microsoft\.VSCode$"#
         match app-id="foot"
+        match app-id="code"
         match app-id="inker"
         match app-id="nemo"
         match app-id="dev.zed.Zed"
