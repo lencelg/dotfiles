@@ -1,58 +1,60 @@
-local lazypack = require('config.lazypack')
-
+-- LSP 配置（由 lua/plugins/lsp.lua 在首次打开相关文件类型时加载）
 local M = {}
-local ready = false
 
 local function setup()
-    if not lazypack.load_all({ 'mason.nvim', 'nvim-lspconfig', 'mason-lspconfig.nvim' }) then
-        return false
+    local mason = require('mason')
+    if not mason.has_setup then
+        mason.setup()
     end
 
-    local ok, err = pcall(function()
-        local mason = require('mason')
-        if not mason.has_setup then
-            mason.setup()
-        end
-        require('mason-lspconfig').setup({
-            ensure_installed = { 'lua_ls', 'pyright', 'clangd' },
-            -- 由下方显式 enable，避免 mason 抢在自定义配置前启动默认配置
-            automatic_enable = false,
-        })
+    require('mason-lspconfig').setup({
+        ensure_installed = { 'lua_ls', 'pyright', 'clangd', 'jdtls' },
+        -- 由下方显式 enable，避免 mason 抢在自定义配置前启动默认配置
+        automatic_enable = false,
+    })
 
-        vim.lsp.config('lua_ls', {
-          settings = {
+    vim.lsp.config('lua_ls', {
+        settings = {
             Lua = {
-              diagnostics = { globals = { 'vim' } }
-            }
-          }
-        })
-        vim.lsp.config('pyright', {})
-        vim.lsp.config('clangd', {})
-        vim.lsp.enable({ 'lua_ls', 'pyright', 'clangd' })
+                diagnostics = { globals = { 'vim' } },
+            },
+        },
+    })
+    vim.lsp.config('pyright', {})
+    vim.lsp.config('clangd', {})
+    vim.lsp.config('jdtls', {
+        cmd = { 'jdtls' },
 
-        vim.diagnostic.config({ virtual_text = true })
-    end)
+        filetypes = { 'java' },
+
+        root_markers = {
+            'mvnw',
+            'gradlew',
+            'pom.xml',
+            'build.gradle',
+            'settings.gradle',
+            '.git',
+        },
+
+        settings = {
+            java = {
+                configuration = {
+                    updateBuildConfiguration = 'interactive',
+                },
+            },
+        },
+    })
+    vim.lsp.enable({ 'lua_ls', 'pyright', 'clangd', 'jdtls' })
+
+    vim.diagnostic.config({ virtual_text = true })
+end
+
+function M.setup()
+    local ok, err = pcall(setup)
     if not ok then
         vim.schedule(function()
             vim.notify('LSP setup failed: ' .. tostring(err), vim.log.levels.ERROR)
         end)
-        return false
-    end
-
-    return true
-end
-
-function M.ensure()
-    if ready then
-        return true
-    end
-    ready = setup()
-    return ready
-end
-
-function M.open_mason()
-    if M.ensure() then
-        vim.cmd('Mason')
     end
 end
 
@@ -63,11 +65,6 @@ vim.lsp.config['tinymist'] = {
         exportPdf = 'onSave',
     },
 }
-
-vim.api.nvim_create_autocmd('FileType', {
-    pattern = { 'lua', 'python', 'c', 'cpp', 'rust' },
-    callback = M.ensure,
-})
 
 local reclaim_group = vim.api.nvim_create_augroup('lsp-reclaim', { clear = true })
 

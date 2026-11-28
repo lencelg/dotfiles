@@ -1,14 +1,8 @@
-local lazypack = require('config.lazypack')
-
-vim.api.nvim_create_autocmd('VimEnter', {
-    once = true,
-    callback = function()
-        local lualine = lazypack.require('lualine.nvim', 'lualine')
-        if not lualine then
-            return
-        end
-
-        lualine.setup({
+return {
+    'nvim-lualine/lualine.nvim',
+    event = 'VimEnter',
+    config = function()
+        require('lualine').setup({
             options = {
                 theme = 'palenight',
                 section_separators = '',
@@ -20,4 +14,4 @@ vim.api.nvim_create_autocmd('VimEnter', {
             },
         })
     end,
-})
+}

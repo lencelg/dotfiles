@@ -1,14 +1,11 @@
-local lazypack = require('config.lazypack')
-
+-- Treesitter 配置（nvim-treesitter 不支持懒加载，启动时加载）
 local M = {}
+
 local ready = false
 
-function M.ensure()
+function M.setup()
     if ready then
         return true
-    end
-    if not lazypack.load('nvim-treesitter') then
-        return false
     end
 
     local ok, err = pcall(function()
@@ -33,9 +30,5 @@ function M.ensure()
     ready = true
     return true
 end
-
-vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
-    callback = M.ensure,
-})
 
 return M

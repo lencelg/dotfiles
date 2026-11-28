@@ -1,62 +1,49 @@
-local lazypack = require('config.lazypack')
-
+-- mini.nvim 基础模块（由 lua/plugins/mini.lua 在 VimEnter 时加载）
 local M = {}
+
 local base_ready = false
-local module_ready = {}
+local files_ready = false
 
 local function ensure_base()
     if base_ready then
         return true
     end
-    if not lazypack.load('mini.nvim') then
+
+    local ok, err = pcall(function()
+        require('mini.pairs').setup()
+        require('mini.tabline').setup()
+        require('mini.icons').setup()
+    end)
+    if not ok then
+        vim.schedule(function()
+            vim.notify('mini.nvim setup failed: ' .. tostring(err), vim.log.levels.ERROR)
+        end)
         return false
     end
 
-    require('mini.pairs').setup()
-    require('mini.tabline').setup()
-    require('mini.icons').setup()
     base_ready = true
     return true
 end
 
-local setups = {
-    files = function()
+function M.setup()
+    ensure_base()
+end
+
+function M.open_files()
+    if not ensure_base() then
+        return
+    end
+
+    if not files_ready then
         require('mini.files').setup({
             mappings = {
                 synchronize = 's',
             },
         })
-    end,
-    jump = function()
-        require('mini.jump').setup()
-    end,
-}
-
-function M.load(module)
-    if not ensure_base() then
-        return false
+        files_ready = true
     end
 
-    local setup = setups[module]
-    if not setup then
-        vim.notify('Unknown mini module: ' .. tostring(module), vim.log.levels.WARN)
-        return false
-    end
-
-    if not module_ready[module] then
-        setup()
-        module_ready[module] = true
-    end
-
-    if module == 'files' then
-        require('mini.files').open()
-    end
-    return true
+    require('mini.files').open()
 end
-
-vim.api.nvim_create_autocmd('VimEnter', {
-    once = true,
-    callback = ensure_base,
-})
 
 return M
